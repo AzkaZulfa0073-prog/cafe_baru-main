@@ -1,4 +1,3 @@
-
 ---
 name: Feature Request
 about: Mengusulkan fitur atau peningkatan aplikasi CafeIN
