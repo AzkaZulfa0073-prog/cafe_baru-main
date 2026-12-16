@@ -1,21 +1,31 @@
+
 # Dependencies
 node_modules/
 
-# Production build
-dist/
-
-# Environment variables (JANGAN DIUPLOAD!)
+# Environment variables and secrets
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+.env.backup
 
-# Editor
+# Build outputs
+dist/
+build/
+
+# Gradle
+.gradle/
+
+# Java keystore
+*.jks
+
+# Editor and temporary files
 .vscode/
 *.bak
 
-# OS
+# Operating system
 .DS_Store
 Thumbs.db
 
+# Server logs
 server.log
 server.pid

@@ -1,0 +1,16 @@
+
+.env
+.env.*
+!.env.example
+.env.backup
+node_modules/
+
+# Production build
+build/
+dist/
+
+# Gradle
+.gradle/
+
+# Java keystore
+*.jks
