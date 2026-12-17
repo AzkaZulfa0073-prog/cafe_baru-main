@@ -248,3 +248,7 @@ CafeIN dikembangkan untuk:
 **CafeIN — Coffee Shop Management System**
 
 *Software Development Project*
+
+## Tindak Lanjut Audit T21
+
+Perbaikan konfigurasi repository dan alur kolaborasi GitHub melalui Branch, Pull Request, Review, dan Merge.
