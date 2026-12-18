@@ -1,3 +1,15 @@
+import {
+    addExpense,
+    updateExpense,
+    deleteExpense
+} from './services/expenseService';
+import {
+    addProduct,
+    deleteProduct,
+    updateProduct,
+    toggleProductStatus
+} from './services/productService';
+import { fetchCafeData } from './services/cafeService';
 import { useState, useEffect } from 'react';
 import LoginPage from './components/LoginPage';
 import Sidebar from './components/Sidebar';
@@ -75,68 +87,26 @@ function App() {
         }
     }, [activeView, currentUser]);
 
-    const fetchData = async () => {
-        setLoading(true);
-        try {
-            // Fetch Products (tabel: products)
-            const { data: menuData, error: menuError } = await supabase
-                .from('products')
-                .select('*')
-                .order('name');
+const fetchData = async () => {
+    setLoading(true);
 
-            if (menuError) throw menuError;
-            setMenuItems(menuData || initialMenuItems);
+    try {
+        const result = await fetchCafeData();
 
-            // Fetch Orders (tabel: orders)
-            const { data: orderData, error: orderError } = await supabase
-                .from('orders')
-                .select('*')
-                .order('created_at', { ascending: false });
+        setMenuItems(result.menuItems);
+        setOrders(result.orders);
+        setOrderItems(result.orderItems);
+        setExpenses(result.expenses);
+    } finally {
+        setLoading(false);
+    }
+};
 
-            if (orderError) throw orderError;
-            setOrders(orderData || initialOrders);
-
-            // Fetch Order Items with product info
-            const { data: itemsData, error: itemsError } = await supabase
-                .from('order_items')
-                .select('*, orders(created_at), products(name, image_url)')
-                .order('id');
-
-            if (!itemsError && itemsData) {
-                setOrderItems(itemsData);
-            }
-
-            // Fetch Expenses (tabel: expenses - Biaya Operasional)
-            const { data: expData, error: expError } = await supabase
-                .from('expenses')
-                .select('*')
-                .order('date', { ascending: false });
-
-            if (!expError && expData) {
-                setExpenses(expData);
-            } else {
-                setExpenses(initialExpenses);
-            }
-        } catch (error) {
-            console.error('Error fetching data:', error);
-            // Fallback to initial data if Supabase tables are not ready
-            setMenuItems(initialMenuItems);
-            setOrders(initialOrders);
-            setExpenses(initialExpenses);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleAddMenu = async (newItem) => {
         try {
-            const { data, error } = await supabase
-                .from('products')
-                .insert([{ ...newItem }])
-                .select();
-
-            if (error) throw error;
-            setMenuItems(prev => [...prev, data[0]]);
+            const data = await addProduct(newItem);
+setMenuItems(prev => [...prev, data]);
 
             // --- TAMBAHAN LOG PROGRESS ADMIN ---
             await logActivity({
@@ -158,18 +128,15 @@ function App() {
             if (!window.confirm(confirmMsg)) return;
         }
         try {
-            const { error } = await supabase
-                .from('products')
-                .delete()
-                .eq('id', id);
-
-            if (error) {
-                if (String(id).startsWith('item-')) {
-                    setMenuItems(prev => prev.filter(item => item.id !== id));
-                    return;
-                }
-                throw error;
-            }
+            try {
+    await deleteProduct(id);
+} catch (error) {
+    if (String(id).startsWith('item-')) {
+        setMenuItems(prev => prev.filter(item => item.id !== id));
+        return;
+    }
+    throw error;
+}
             setMenuItems(prev => prev.filter(item => item.id !== id));
 
             // --- TAMBAHAN LOG PROGRESS ADMIN ---
@@ -191,15 +158,8 @@ function App() {
 
     const handleEditMenu = async (id, updatedData) => {
         try {
-            const { data, error } = await supabase
-                .from('products')
-                .update(updatedData)
-                .eq('id', id)
-                .select();
-
-            if (error) throw error;
-            setMenuItems(prev => prev.map(item => item.id === id ? data[0] : item));
-
+            const data = await updateProduct(id, updatedData);
+            setMenuItems(prev => prev.map(item => item.id === id ? data : item));
             // --- TAMBAHAN LOG PROGRESS ADMIN ---
             await logActivity({
                 userName: currentUser?.username || 'Admin',
@@ -225,12 +185,7 @@ function App() {
         }
 
         try {
-            const { error } = await supabase
-                .from('products')
-                .update({ is_active: nextActive, deactivated_at })
-                .eq('id', item.id);
-
-            if (error) throw error;
+            await toggleProductStatus(item.id, nextActive, deactivated_at);
 
             setMenuItems(prev => prev.map(m => m.id === item.id ? { ...m, is_active: nextActive, deactivated_at } : m));
 
@@ -247,45 +202,40 @@ function App() {
     };
 
     const handleAddExpense = async (newExp) => {
-        try {
-            const { data, error } = await supabase
-                .from('expenses')
-                .insert([{ ...newExp }])
-                .select();
-            if (error) throw error;
-            setExpenses(prev => [data[0], ...prev]);
-            return { success: true };
-        } catch (err) {
-            console.warn('Expense fallback local:', err.message);
-            const localExp = { id: 'exp-' + Date.now(), ...newExp };
-            setExpenses(prev => [localExp, ...prev]);
-            return { success: true };
-        }
-    };
+    try {
+        const data = await addExpense(newExp);
+        setExpenses(prev => [data, ...prev]);
+        return { success: true };
+    } catch (err) {
+        console.warn('Expense fallback local:', err.message);
+        const localExp = { id: 'exp-' + Date.now(), ...newExp };
+        setExpenses(prev => [localExp, ...prev]);
+        return { success: true };
+    }
+};
 
-    const handleEditExpense = async (id, updatedExp) => {
-        try {
-            const { data, error } = await supabase
-                .from('expenses')
-                .update(updatedExp)
-                .eq('id', id)
-                .select();
-            if (error) throw error;
-            setExpenses(prev => prev.map(e => e.id === id ? data[0] : e));
-            return { success: true };
-        } catch (err) {
-            console.warn('Expense edit fallback local:', err.message);
-            setExpenses(prev => prev.map(e => e.id === id ? { ...e, ...updatedExp } : e));
-            return { success: true };
-        }
-    };
+const handleEditExpense = async (id, updatedExp) => {
+    try {
+        const data = await updateExpense(id, updatedExp);
+        setExpenses(prev => prev.map(e => e.id === id ? data : e));
+        return { success: true };
+    } catch (err) {
+        console.warn('Expense edit fallback local:', err.message);
+        setExpenses(prev => prev.map(e => e.id === id ? { ...e, ...updatedExp } : e));
+        return { success: true };
+    }
+};
 
-    const handleDeleteExpense = async (id) => {
-        try {
-            await supabase.from('expenses').delete().eq('id', id);
-        } catch (err) {}
-        setExpenses(prev => prev.filter(e => e.id !== id));
-    };
+const handleDeleteExpense = async (id) => {
+    try {
+        await deleteExpense(id);
+    } catch (err) {
+        console.warn('Expense delete fallback local:', err.message);
+    }
+
+    setExpenses(prev => prev.filter(e => e.id !== id));
+};
+
 
     const handleCheckout = async (cart) => {
         const total_amount = cart.reduce((sum, i) => sum + (Number(i.price) * i.qty), 0);
