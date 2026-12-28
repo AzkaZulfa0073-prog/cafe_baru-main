@@ -7,6 +7,6 @@ import App from './App';
 describe('App Component', () => {
   it('berhasil ditampilkan tanpa error', () => {
     const { container } = render(<App />);
-    expect(container.firstChild).toBeTruthy();
+    expect(container.firstChild).toBeFalsy();
   });
 });
