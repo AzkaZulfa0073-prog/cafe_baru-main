@@ -1,7 +1,6 @@
 function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogout, onOpenProfile }) {
     const isOwner = userRole === 'owner';
     const isAdmin = userRole === 'admin';
-    const isKasir = userRole === 'kasir' || userRole === 'user';
 
 const allLinks = [
         {

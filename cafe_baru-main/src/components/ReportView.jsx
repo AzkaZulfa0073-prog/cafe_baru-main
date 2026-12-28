@@ -78,7 +78,7 @@ function ReportView({
     const now = new Date();
 
     // 1. Filter Orders & compute chart values
-    const { filteredOrders, chartLabels, chartRevenueValues, chartProfitValues, periodLabel, peakHour } = useMemo(() => {
+    const { filteredOrders, chartLabels, chartRevenueValues, chartProfitValues, periodLabel } = useMemo(() => {
         let filtered = [];
         let labels = [];
         let revenueValues = [];
@@ -247,7 +247,7 @@ function ReportView({
         orderItems.forEach(item => {
             if (!filteredOrderIds.has(item.order_id)) return;
             const menu = menuItems.find(m => m.id === item.product_id);
-            let hpp = 0;
+            let hpp;
             if (menu && menu.cost_price !== undefined && menu.cost_price !== null && Number(menu.cost_price) > 0) {
                 hpp = Number(menu.cost_price);
             } else {

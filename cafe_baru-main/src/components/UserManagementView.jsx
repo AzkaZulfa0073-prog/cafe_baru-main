@@ -3,13 +3,11 @@ import {
     fetchUsersFromSupabase,
     createUserInSupabase,
     resetPasswordInSupabase,
-    toggleUserStatusInSupabase,
-    deleteUserInSupabase
+    toggleUserStatusInSupabase
 } from '../utils/authStorage';
 
 function UserManagementView({ currentUser }) {
     const isOwner = currentUser?.role === 'owner';
-    const isAdmin = currentUser?.role === 'admin';
 
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);

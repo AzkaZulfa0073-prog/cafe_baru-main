@@ -1,5 +1,4 @@
 import { supabase } from '../supabaseClient';
-import { logActivity } from './activityLogs';
 
 const USER_SESSION_KEY = 'cak_yusop_user';
 
@@ -100,7 +99,7 @@ export async function fetchUsersFromSupabase() {
 /**
  * Buat user baru di Supabase (oleh Owner atau Admin)
  */
-export async function createUserInSupabase({ username, password, role, full_name }, actor) {
+export async function createUserInSupabase({ username, password, role, full_name }) {
     const cleanUsername = username.trim().toLowerCase();
     const cleanPassword = password.trim();
     const cleanRole = role === 'admin' ? 'admin' : (role === 'owner' ? 'owner' : 'kasir');
