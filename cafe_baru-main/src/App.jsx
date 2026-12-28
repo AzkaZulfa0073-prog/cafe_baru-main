@@ -21,7 +21,7 @@ import OwnerDashboard from './components/OwnerDashboard';
 import AddMenuModal from './components/AddMenuModal';
 import EditMenuModal from './components/EditMenuModal';
 import UserProfileModal from './components/UserProfileModal';
-import { initialMenuItems, initialOrders, initialExpenses } from './data';
+import { initialExpenses } from './data';
 import { supabase } from './supabaseClient';
 import { logActivity } from './utils/activityLogger';
 
@@ -40,7 +40,6 @@ function App() {
     const [expenses, setExpenses] = useState(initialExpenses);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
-    const [loading, setLoading] = useState(true);
 
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -88,18 +87,12 @@ function App() {
     }, [activeView, currentUser]);
 
 const fetchData = async () => {
-    setLoading(true);
+    const result = await fetchCafeData();
 
-    try {
-        const result = await fetchCafeData();
-
-        setMenuItems(result.menuItems);
-        setOrders(result.orders);
-        setOrderItems(result.orderItems);
-        setExpenses(result.expenses);
-    } finally {
-        setLoading(false);
-    }
+    setMenuItems(result.menuItems);
+    setOrders(result.orders);
+    setOrderItems(result.orderItems);
+    setExpenses(result.expenses);
 };
 
 
@@ -248,7 +241,7 @@ const handleDeleteExpense = async (id) => {
                 price: Number(item.price)
             }));
 
-            const { data: orderId, error } = await supabase.rpc('create_order_and_reduce_stock', {
+            const { error } = await supabase.rpc('create_order_and_reduce_stock', {
                 p_user_id: null,
                 p_items: items,
                 p_total: total_amount
